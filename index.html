@@ -37,37 +37,7 @@
     overflow: hidden;
     isolation: isolate;
   }
-/* Gentle floating effect */
-.shot {
-  animation: gentleFloat 5s ease-in-out infinite;
-}
 
-.shot:nth-child(2) {
-  animation-delay: -1s;
-}
-
-.shot:nth-child(3) {
-  animation-delay: -2s;
-}
-
-.shot:nth-child(4) {
-  animation-delay: -3s;
-}
-
-@keyframes gentleFloat {
-  0%, 100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -7px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shot {
-    animation: none;
-  }
-}
   .shot img {
     transition: transform 0.6s ease;
   }
@@ -225,24 +195,8 @@
   dialog::backdrop{background:var(--black)}
   dialog.show{opacity:1}
   .stage{position:absolute;inset:64px 0;display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom}
-  .stage img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    opacity: 0;
-    border: 2px solid rgba(220, 190, 130, 0.85);
-    border-radius: 5px;
-    padding: 5px;
-    background: linear-gradient(145deg, #d8c49b, #29231b, #b99b65);
-    box-shadow:
-        0 2px 4px rgba(255, 255, 255, 0.25),
-        0 10px 30px rgba(0, 0, 0, 0.65),
-        0 20px 55px rgba(0, 0, 0, 0.4);
-}transform:scale(.985);transition:opacity .4s ease,transform .6s ease;user-select:none;-webkit-user-drag:none}
-  .stage img.in {
-    opacity: 1;
-    transform: scale(1.015);
-}
+  .stage img{max-width:100%;max-height:100%;object-fit:contain;opacity:0;transform:scale(.985);transition:opacity .4s ease,transform .6s ease;user-select:none;-webkit-user-drag:none}
+  .stage img.in{opacity:1;transform:none}
   .ctl{position:absolute;width:48px;height:48px;display:grid;place-items:center;background:none;border:0;color:var(--white);cursor:pointer;transition:color .25s}
   .ctl:hover{color:var(--gold)}
   .ctl svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1}
@@ -358,29 +312,83 @@ button {
     animation-duration: 0.01ms !important;
   }
 }
-/* Premium 3D frame for full-size photos */
-.stage img {
-    padding: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.65);
-    border-radius: 4px;
-    background: linear-gradient(
-        145deg,
-        #f5e8c9,
-        #8d7955 35%,
-        #252525 65%,
-        #d8c49b
-    );
-    box-shadow:
-        0 2px 4px rgba(255, 255, 255, 0.3),
-        0 10px 25px rgba(0, 0, 0, 0.7),
-        0 22px 55px rgba(0, 0, 0, 0.45);
-    transition: transform 0.5s ease;
-}
 
-.stage img.in {
-    opacity: 1;
-    transform: scale(1);
+
+/* ===== MANISH FRAMES: FLOWING 3D LIQUID-GLASS CAROUSEL ===== */
+#portfolio { overflow:hidden; }
+#portfolio .head { margin-bottom:34px; }
+#portfolio .gallery-wrap { padding-top:64px; }
+.gallery {
+  --card-w: min(54vw, 390px);
+  position:relative;
+  display:block;
+  columns:unset;
+  width:100%;
+  height:clamp(340px, 52vw, 560px);
+  max-width:1120px;
+  margin:0 auto;
+  perspective:1400px;
+  transform-style:preserve-3d;
+  overflow:visible;
+  touch-action:pan-y;
+  isolation:isolate;
 }
+.gallery .shot {
+  position:absolute;
+  top:50%; left:50%;
+  width:var(--card-w);
+  height: min(72%, 430px);
+  min-height:0;
+  margin:0;
+  padding:7px;
+  display:block;
+  border:1px solid rgba(255,255,255,.42);
+  border-radius:25px;
+  overflow:hidden;
+  cursor:zoom-in;
+  background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.035) 42%,rgba(255,255,255,.09));
+  box-shadow:0 24px 65px rgba(0,0,0,.48),inset 0 1px 1px rgba(255,255,255,.48),inset 0 -1px 1px rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  transform:translate(-50%,-50%);
+  opacity:0;
+  pointer-events:none;
+  transition:transform .72s cubic-bezier(.2,.75,.2,1),opacity .55s ease,filter .72s ease,box-shadow .5s ease;
+  will-change:transform,opacity;
+}
+.gallery .shot::before {
+  content:"";position:absolute;inset:1px;border-radius:21px;z-index:2;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.30),transparent 24%,transparent 72%,rgba(255,255,255,.10));
+}
+.gallery .shot::after {
+  content:"";position:absolute;inset:0;border-radius:25px;z-index:3;pointer-events:none;
+  border:1px solid rgba(255,255,255,.20);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 0 22px rgba(255,255,255,.08);
+  opacity:1;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.gallery .shot img {
+  display:block;width:100%;height:100%;object-fit:cover;border-radius:18px;
+  opacity:1;transition:filter .72s ease,transform .72s ease;
+}
+.gallery .shot.in-view { opacity:1;pointer-events:auto; }
+.gallery .shot[data-position="0"] { z-index:10;filter:none; }
+.gallery .shot[data-position="-1"],.gallery .shot[data-position="1"] { z-index:8; }
+.gallery .shot[data-position="-2"],.gallery .shot[data-position="2"] { z-index:6; }
+.gallery .shot:not([data-position="0"]) img { filter:brightness(.70) saturate(.78); }
+.carousel-controls {display:flex;align-items:center;justify-content:center;gap:26px;margin:24px auto 0;}
+.carousel-arrow {width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.055);color:var(--white);font:300 22px var(--text);cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .25s,border-color .25s,transform .25s;}
+.carousel-arrow:hover {background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.55);transform:scale(1.06);}
+.carousel-status {min-width:72px;text-align:center;color:var(--grey);font-size:.82rem;letter-spacing:.16em;font-variant-numeric:tabular-nums;}
+.carousel-hint {text-align:center;color:var(--grey);font-size:.76rem;letter-spacing:.12em;margin-top:12px;}
+@media(max-width:600px){
+ .gallery{--card-w:min(68vw,300px);height:390px;}
+ .gallery .shot{height:76%;padding:5px;border-radius:20px;}
+ .gallery .shot::before{border-radius:16px}.gallery .shot::after{border-radius:20px}
+ .gallery .shot img{border-radius:14px}
+ .carousel-controls{margin-top:18px;gap:22px}
+}
+@media(prefers-reduced-motion:reduce){.gallery .shot,.gallery .shot img,.carousel-arrow{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -432,7 +440,13 @@ button {
     <button class="btn" id="copy" type="button">Copy list</button>
   </div>
 
-  <div class="gallery" id="gallery"></div>
+  <div class="gallery" id="gallery" aria-label="Photography carousel"></div>
+  <div class="carousel-controls" aria-label="Gallery controls">
+    <button class="carousel-arrow" id="carouselPrev" type="button" aria-label="Previous photographs">‹</button>
+    <span class="carousel-status" id="carouselStatus" aria-live="polite">01 / 28</span>
+    <button class="carousel-arrow" id="carouselNext" type="button" aria-label="Next photographs">›</button>
+  </div>
+  <p class="carousel-hint">DRAG OR USE THE ARROWS TO EXPLORE</p>
 
   <section class="setup" id="setup" hidden>
     <h2>Add your photographs</h2>
@@ -549,6 +563,7 @@ let current = 0, opener = null;
 
 const shots = () => [...gallery.children];
 
+let carouselIndex = 0;
 function render(sources){
   gallery.replaceChildren(...sources.map((src, i) => {
     const btn = document.createElement("button");
@@ -559,16 +574,67 @@ function render(sources){
     btn.dataset.name = name;
     if (showNames) btn.dataset.label = name;
     img.alt = altFor(name, i);
-    img.loading = "lazy";
+    img.loading = i < 5 ? "eager" : "lazy";
     img.decoding = "async";
-    img.onload = () => { img.classList.add("in"); btn.classList.add("loaded"); btn.style.minHeight = 0; };
+    img.onload = () => { img.classList.add("in"); btn.classList.add("loaded"); };
     img.onerror = () => { console.warn("Could not load photo:", src); btn.remove(); };
     img.src = src;
     btn.append(img);
     btn.onclick = () => open(btn);
     return btn;
   }));
+  updateCarousel();
 }
+
+function updateCarousel(){
+  const list = shots();
+  if (!list.length) return;
+  list.forEach((card, i) => {
+    let offset = i - carouselIndex;
+    const half = Math.floor(list.length / 2);
+    if (offset > half) offset -= list.length;
+    if (offset < -half) offset += list.length;
+    const visible = Math.abs(offset) <= 2;
+    card.dataset.position = String(offset);
+    card.classList.toggle("in-view", visible);
+    const x = offset * (window.innerWidth < 600 ? 43 : 31);
+    const y = Math.abs(offset) * (window.innerWidth < 600 ? 10 : 13);
+    const scale = offset === 0 ? 1 : offset === 1 || offset === -1 ? .79 : .62;
+    const rotate = offset * (window.innerWidth < 600 ? 5 : 7);
+    const blur = Math.abs(offset) === 0 ? 0 : Math.abs(offset) === 1 ? .5 : 1.4;
+    card.style.transform = `translate(-50%,-50%) translate3d(${x}%,${y}px,${offset === 0 ? 0 : -Math.abs(offset)*115}px) rotateY(${rotate}deg) scale(${scale})`;
+    card.style.filter = `blur(${blur}px)`;
+    card.style.zIndex = String(10 - Math.abs(offset));
+    card.setAttribute("aria-hidden", visible ? "false" : "true");
+    card.tabIndex = visible ? 0 : -1;
+  });
+  const status = $("carouselStatus");
+  if (status) status.textContent = String(carouselIndex + 1).padStart(2,"0") + " / " + String(list.length).padStart(2,"0");
+}
+function moveCarousel(step){
+  const list = shots();
+  if (!list.length) return;
+  carouselIndex = (carouselIndex + step + list.length) % list.length;
+  updateCarousel();
+}
+$("carouselPrev").addEventListener("click", () => moveCarousel(-1));
+$("carouselNext").addEventListener("click", () => moveCarousel(1));
+window.addEventListener("resize", updateCarousel);
+
+let dragStartX = null;
+gallery.addEventListener("pointerdown", e => { dragStartX = e.clientX; });
+gallery.addEventListener("pointerup", e => {
+  if (dragStartX === null) return;
+  const delta = e.clientX - dragStartX;
+  if (Math.abs(delta) > 45) moveCarousel(delta < 0 ? 1 : -1);
+  dragStartX = null;
+});
+gallery.addEventListener("pointercancel", () => { dragStartX = null; });
+document.addEventListener("keydown", e => {
+  if (box.open) return;
+  if (e.key === "ArrowLeft") moveCarousel(-1);
+  if (e.key === "ArrowRight") moveCarousel(1);
+});
 
 function show(i){
   const list = shots();
